@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:15-alpine
+        env:
+          POSTGRES_USER: app_user
+          POSTGRES_PASSWORD: app_password
+          POSTGRES_DB: app_db
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U app_user -d app_db"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      PROJECT_NAME: FastAPI Boilerplate
+      ENVIRONMENT: testing
+      API_V1_PREFIX: /api/v1
+      POSTGRES_USER: app_user
+      POSTGRES_PASSWORD: app_password
+      POSTGRES_DB: app_db
+      DATABASE_URL: postgresql+asyncpg://app_user:app_password@localhost:5432/app_db
+      TEST_DATABASE_URL: postgresql+asyncpg://app_user:app_password@localhost:5432/app_db
+      SECRET_KEY: ci-app-8f2a91c6b4d73e0a59c8f1d2e6a4b9c7
+      JWT_SECRET_KEY: ci-jwt-3d91a8f6c0b42e75a19f8c6d4b0e2a5f
+      JWT_KEY_ID: default
+      ALGORITHM: HS256
+      JWT_ISSUER: fastapi-boilerplate-api
+      JWT_AUDIENCE: fastapi-boilerplate-client
+      ACCESS_TOKEN_EXPIRE_MINUTES: 30
+      REFRESH_TOKEN_EXPIRE_DAYS: 7
+      TOKEN_CLEANUP_INTERVAL_SECONDS: 3600
+      CORS_ORIGINS: http://localhost:3000,http://localhost:5173
+      TESTING: "True"
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Poetry
+        run: pipx install poetry
+
+      - name: Configure Poetry
+        run: poetry config virtualenvs.create true
+
+      - name: Install dependencies
+        run: poetry install --no-interaction --no-ansi
+
+      - name: Lint
+        run: poetry run ruff check .
+
+      - name: Format check
+        run: poetry run ruff format --check .
+
+      - name: Run migrations
+        run: poetry run alembic upgrade head
+
+      - name: Run tests
+        run: poetry run pytest -q
