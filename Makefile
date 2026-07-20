@@ -41,10 +41,10 @@ revision:
 	$(POETRY) run alembic revision --autogenerate -m "$(REVISION)"
 
 test:
-	$(POETRY) run pytest tests/test_system.py
+	$(POETRY) run python -m pytest tests/test_system.py
 
 test-integration: migrate
-	set -a; . ./.env; set +a; TEST_DATABASE_URL="$$DATABASE_URL" $(POETRY) run pytest tests/test_auth_flow.py
+	set -a; . ./.env; set +a; TEST_DATABASE_URL="$$DATABASE_URL" $(POETRY) run python -m pytest tests/test_auth_flow.py tests/test_cleanup.py
 
 lint:
 	$(POETRY) run ruff check .
@@ -55,7 +55,7 @@ format:
 check:
 	$(POETRY) run ruff check .
 	$(POETRY) run ruff format --check .
-	$(POETRY) run pytest
+	$(POETRY) run python -m pytest
 
 clean:
 	rm -rf .pytest_cache .ruff_cache .mypy_cache logs

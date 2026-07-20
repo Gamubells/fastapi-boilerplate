@@ -92,7 +92,7 @@ GitHub Actions runs on push and pull requests:
 - `ruff check .`
 - `ruff format --check .`
 - `alembic upgrade head` against PostgreSQL
-- `pytest -q`
+- `python -m pytest -q`
 
 Workflow file: `.github/workflows/ci.yml`.
 
